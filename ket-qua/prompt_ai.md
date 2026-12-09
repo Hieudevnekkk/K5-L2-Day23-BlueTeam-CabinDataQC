@@ -48,7 +48,7 @@ Dữ liệu tổng hợp 40 frame, mắt mở cao 4, mắt khép cao 0,5; nhãn 
 - Lô luyện CAB-L01: trúng `cab_9004` 142-159 (lỗi `nhan_mat_sai`, 1/1). Clip đeo kính `cab_9002` EAR lúc mở khoảng 0,21 không bị cờ.
   Ngưỡng chung 0,2 sẽ cờ nhầm cả clip này.
 - Lô CAB-B01: 2 cờ, `cab_1004` 92-109 (nhãn sai, đã xác nhận trên ảnh EAR; ghi chung trong issue `I-DMS-04` của Người 2 vì cùng lỗi gốc) và `cab_1003` 154-171
-  (chỉ mắt trái tụt EAR; mở frame 160 thấy lóa kính che mắt trái, nên là điểm Bài 3 sai chứ không phải mắt nhắm). Xem `ket-qua/issue_list.csv (I-DMS-06…10)` (I-DMS-09) và `I-DMS-04`.
+  (chỉ mắt trái tụt EAR; mở frame 160 thấy lóa kính che mắt trái, nên là điểm Bài 3 sai chứ không phải mắt nhắm). Xem `ket-qua/issue_list.csv` (I-DMS-09) và `I-DMS-04`.
 
 ## 5. Giới hạn đã biết
 - Nếu **quá nửa** số frame `eye=open` của clip thực ra đã khép, trung vị bị kéo xuống và script không cờ

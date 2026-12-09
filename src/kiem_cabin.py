@@ -199,7 +199,40 @@ def todo7_bai4_pose(L):
     - dưới 6 điểm Visible mà scope khác UNCERTAIN_SCOPE (khi còn mốc đầu 1–5);
     - L/R theo ảnh: x(7) < x(6) và x(13) < x(12). KHÔNG kiểm cổ tay: khoanh tay là hợp lệ.
     """
-    pass
+    ten = L["ten_lop"]
+    for img, anns in sorted(L["anh"].items()):
+        for a in anns:
+            if ten[a["category_id"]] != "person":
+                continue
+            aid = a["id"]
+            pts = L["pose"].get(aid, {})
+            if not pts:
+                flag("oms", img, f"ann={aid}", "thieu_pose", "cao", "Bài 4", "person không có skeleton pose")
+                continue
+
+            occ_out = sorted(p for p, r in pts.items()
+                             if r.get("occluded") == "1" and r.get("outside") == "1")
+            if occ_out:
+                flag("oms", img, f"ann={aid}", "pose_occ_out", "cao", "Bài 4",
+                     f"điểm {occ_out} vừa occluded=1 vừa outside=1")
+
+            vis = sum(1 for r in pts.values()
+                      if r.get("occluded") == "0" and r.get("outside") == "0" and r.get("x", "") != "")
+            co_moc_dau = any(p in pts and pts[p].get("outside") == "0" for p in MOC_DAU)
+            scopes = {r.get("scope", "").strip() for r in pts.values() if r.get("scope", "").strip()}
+            if co_moc_dau and vis < NGUONG_POSE_VISIBLE and "UNCERTAIN_SCOPE" not in scopes:
+                flag("oms", img, f"ann={aid}", "pose_thieu_scope", "cao", "Bài 4",
+                     f"{vis}/17 điểm Visible < {NGUONG_POSE_VISIBLE} nhưng thiếu UNCERTAIN_SCOPE")
+
+            dao = []
+            for p_r, p_l, ten_cap in ((6, 7, "vai"), (12, 13, "hong")):
+                if p_r in pts and p_l in pts:
+                    rr, rl = pts[p_r], pts[p_l]
+                    if rr.get("outside") == "0" and rl.get("outside") == "0" and rr.get("x", "") != "" and rl.get("x", "") != "":
+                        if float(rl["x"]) >= float(rr["x"]):
+                            dao.append(f"{ten_cap}: x({p_l})={rl['x']} >= x({p_r})={rr['x']}")
+            if dao:
+                flag("oms", img, f"ann={aid}", "pose_dao_lr", "cao", "Bài 4", "; ".join(dao))
 
 # =====================================================================
 # TUỲ CHỌN (+)

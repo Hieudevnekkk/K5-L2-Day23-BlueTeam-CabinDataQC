@@ -161,7 +161,81 @@ def todo3_dms_su_kien_vs_frame(L):
     Sau giờ thực hành, bổ sung nhãn frame ngoài GIA_TRI và hai sự kiện cùng loại chồng nhau.
     Dùng các mã quy tắc trong bảng mã QC để report được chấm đúng loại lỗi.
     """
-    pass
+    # sự kiện -> (cột nhãn frame, giá trị tương ứng)
+    NHAN = {"eyes_closed": ("eye", "closed"), "yawn": ("mouth", "yawn"), "phone": ("gaze", "phone")}
+
+    for clip, frs in L["frames"].items():
+        # --- nhãn frame ngoài tập giá trị (GIA_TRI) ---
+        for cot, hop_le in GIA_TRI.items():
+            sai = [int(r["frame"]) for r in frs if r[cot] not in hop_le]
+            for a, b in gop_frame(sai):
+                gt = sorted({r[cot] for r in frs if a <= int(r["frame"]) <= b})
+                flag("dms", clip, f"{a}-{b}", "gia_tri_khong_hop_le", "cao", "DMS",
+                     f"cột {cot} có giá trị ngoài tập {hop_le}: {gt}")
+
+        # --- b) đoạn nhãn dài mà không có sự kiện cùng loại phủ >= 1/2 ---
+        so_frame = [int(r["frame"]) for r in frs]
+        for ev, (cot, gt) in NHAN.items():
+            la = [r[cot] == gt for r in frs]
+            for i, j in runs(la):
+                a, b = so_frame[i], so_frame[j]
+                n = b - a + 1
+                if n < SO_FRAME_TOI_THIEU[ev]:
+                    continue
+                phu = 0
+                for e in L["events"].get(clip, []):
+                    if e["event"] != ev:
+                        continue
+                    s0, t0 = int(e["start"]), int(e["end"])
+                    if t0 < s0:
+                        s0, t0 = t0, s0        # đảo start/end: đã có cờ end_nho_hon_start, vẫn tính là phủ
+                    phu = max(phu, max(0, min(b, t0) - max(a, s0) + 1))
+                if phu * 2 < n:
+                    flag("dms", clip, f"{a}-{b}", "frame_thieu_su_kien", "cao", "DMS",
+                         f"{cot}={gt} liên tục {n} frame nhưng sự kiện {ev} chỉ phủ {phu}/{n} frame")
+
+    # --- a) sự kiện lệch nhãn frame; d) hai sự kiện cùng loại chồng nhau ---
+    for clip, evs in L["events"].items():
+        mp = {int(r["frame"]): r for r in L["frames"].get(clip, [])}
+        for e in evs:
+            ev = e["event"]
+            if ev not in NHAN:
+                flag("dms", clip, "", "gia_tri_khong_hop_le", "cao", "DMS",
+                     f"dòng {e['row']}: tên sự kiện '{ev}' ngoài {SU_KIEN}")
+                continue
+            s0, t0 = int(e["start"]), int(e["end"])
+            if t0 < s0:
+                continue                      # đã có end_nho_hon_start ở dms_bang_su_kien
+            if t0 - s0 + 1 < SO_FRAME_TOI_THIEU[ev]:
+                continue                      # quá ngắn: đã có su_kien_qua_ngan
+            cot, gt = NHAN[ev]
+            trong = [mp[f] for f in range(s0, t0 + 1) if f in mp]
+            if not trong:
+                flag("dms", clip, f"{s0}-{t0}", "su_kien_vs_frame", "cao", "DMS",
+                     f"dòng {e['row']}: {ev} nằm ngoài các frame có nhãn")
+                continue
+            if ev == "eyes_closed":
+                mo = [int(r["frame"]) for r in trong if r["eye"] == "open"]
+                if mo:
+                    flag("dms", clip, f"{s0}-{t0}", "su_kien_vs_frame", "cao", "DMS",
+                         f"dòng {e['row']}: eyes_closed nhưng {len(mo)}/{len(trong)} frame eye=open "
+                         f"(vd frame {mo[0]})")
+                continue
+            khop = sum(1 for r in trong if r[cot] == gt)
+            if khop * 2 < len(trong):
+                flag("dms", clip, f"{s0}-{t0}", "su_kien_vs_frame", "cao", "DMS",
+                     f"dòng {e['row']}: {ev} nhưng chỉ {khop}/{len(trong)} frame có {cot}={gt}")
+
+        hop = [e for e in evs if e["event"] in NHAN and int(e["end"]) >= int(e["start"])]
+        for i in range(len(hop)):
+            for j in range(i + 1, len(hop)):
+                x, y = hop[i], hop[j]
+                if x["event"] != y["event"]:
+                    continue
+                a = max(int(x["start"]), int(y["start"])); b = min(int(x["end"]), int(y["end"]))
+                if a <= b:
+                    flag("dms", clip, f"{a}-{b}", "chong_lan", "cao", "DMS",
+                         f"dòng {x['row']} và {y['row']}: hai sự kiện {x['event']} chồng nhau")
 
 def todo4_dms_ear(L):
     """TODO-4 (DMS × Bài 3). EAR đối chiếu nhãn eye — NGƯỠNG THEO TỪNG CLIP.

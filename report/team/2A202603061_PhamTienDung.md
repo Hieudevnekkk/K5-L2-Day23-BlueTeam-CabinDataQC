@@ -1,8 +1,8 @@
 # Báo cáo cá nhân · Day 23
 
-- MSSV: <ĐIỀN MSSV>
-- Họ và tên: <ĐIỀN HỌ TÊN>
-- Tên nhóm: <ĐIỀN TÊN NHÓM>
+- MSSV: 2A202603061
+- Họ và tên: Phạm Tiến Dũng
+- Tên nhóm: BlueTeam
 
 ## Phần việc và bằng chứng
 

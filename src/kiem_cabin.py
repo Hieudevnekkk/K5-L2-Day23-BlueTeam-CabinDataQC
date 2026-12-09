@@ -245,7 +245,25 @@ def todo4_dms_ear(L):
     Đừng dùng một ngưỡng chung 0,2 cho mọi người: thử rồi xem clip đeo kính trong lô luyện.
     Mỗi cờ là câu hỏi: nhãn sai (mắt nhắm thật) hay điểm Bài 3 sai (lóa kính)? -> mở video.
     """
-    pass
+    ear_dem = {}
+    for clip, fr in L["frames"].items():
+        ear = {}                                   # (frame, mat) -> EAR
+        for r in fr:
+            f = int(r["frame"]); d = diem_dung_duoc(L, clip, f)
+            for mat in ("mattrai", "matphai"):
+                v = ear_mat(d, mat)
+                if v is not None: ear[(f, mat)] = v
+        thap = set()
+        for mat in ("mattrai", "matphai"):
+            mo = [ear[(int(r["frame"]), mat)] for r in fr if r["eye"] == "open" and (int(r["frame"]), mat) in ear]
+            if not mo: continue
+            nguong = 0.45 * statistics.median(mo)  # mức mở riêng của clip này
+            bat = [r["eye"] == "open" and ear.get((int(r["frame"]), mat), 9) < nguong for r in fr]
+            for a, b in runs(bat):
+                if b - a + 1 >= 5: thap.update(int(fr[i]["frame"]) for i in range(a, b + 1))
+        for a, b in gop_frame(thap):
+            flag("dms", clip, f"{a}-{b}", "ear_vs_nhan", "tb", "Bài 3 × DMS",
+                 f"eye=open nhưng EAR < 45% mức mở của clip ({b - a + 1} frame): nhãn sai hay điểm mắt sai?")
 
 def todo5_bai3_cau_truc(L):
     """TODO-5 (Bài 3, Facial Landmark 50). Với mỗi (clip, frame):
@@ -255,7 +273,27 @@ def todo5_bai3_cau_truc(L):
       longmaytrai (0–4) nhỏ hơn longmayphai (5–9).
     Gộp các frame liền nhau bằng gop_frame() để báo theo đoạn.
     """
-    pass
+    bao = defaultdict(list)                        # (quy_tac, clip) -> list frame
+    for (clip, f), rows in sorted(L["diem"].items()):
+        g = Counter((r["group"], r["point_id"]) for r in rows)
+        for (gr, pid), n in g.items():
+            if n > 1: bao[("trung_point_id", clip)].append(f)
+        co = {int(r["point_id"]) for r in rows}
+        for sk, ids in SKELETON.items():
+            if not co & set(ids): bao[("thieu_skeleton", clip)].append(f)
+        if any(r["occluded"] == "1" and r["outside"] == "1" for r in rows):
+            bao[("occ_va_out", clip)].append(f)
+        d = diem_dung_duoc(L, clip, f)
+        for trai, phai in (("mattrai", "matphai"), ("longmaytrai", "longmayphai")):
+            xt = [d[i][0] for i in SKELETON[trai] if i in d]; xp = [d[i][0] for i in SKELETON[phai] if i in d]
+            if xt and xp and statistics.mean(xt) >= statistics.mean(xp):
+                bao[("dao_trai_phai", clip)].append(f); break
+    muc = {"trung_point_id": "tb", "thieu_skeleton": "cao", "occ_va_out": "tb", "dao_trai_phai": "cao"}
+    mota = {"trung_point_id": "Point ID lặp trong group", "thieu_skeleton": "thiếu hẳn một skeleton",
+            "occ_va_out": "điểm vừa occluded vừa outside", "dao_trai_phai": "trái/phải theo ảnh bị đảo"}
+    for (q, clip), fs in sorted(bao.items()):
+        for a, b in gop_frame(fs):
+            flag("dms", clip, f"{a}-{b}", q, muc[q], "Bài 3", mota[q])
 
 def todo6_bai2_mat_na(L):
     """TODO-6 (Bài 2, mặt nạ dây an toàn; category 'seatbelt', attributes part/seat).

@@ -1,0 +1,6 @@
+phan,doi_tuong,vi_tri,quy_tac,muc,bai,chi_tiet
+oms,17,ann=117,thieu_mat_na,cao,Bài 2,"person belt=fastened, ghế S2 thiếu mặt nạ diagonal"
+oms,19,ann=131;132,mat_na_trung,cao,Bài 2,Giao 1806/1971 pixel = 91.6% diện tích mặt nạ nhỏ
+oms,21,ann=146,mat_na_phu_tay,cao,Bài 2,"Cổ tay Visible nằm trong diagonal: person=145 point=10 (996.8,597)"
+oms,33,ann=219,thieu_mat_na,cao,Bài 2,"person belt=fastened, ghế S5 thiếu mặt nạ diagonal"
+oms,38,ann=246,thieu_mat_na,cao,Bài 2,"person belt=fastened, ghế S4 thiếu mặt nạ diagonal"

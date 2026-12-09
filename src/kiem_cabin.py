@@ -190,7 +190,61 @@ def todo6_bai2_mat_na(L):
     - hai mặt nạ trùng nhau > 30% diện tích mặt nạ nhỏ hơn.
     Gợi ý: vẽ polygon ra ảnh nhị phân bằng PIL.ImageDraw.polygon rồi so pixel (numpy).
     """
-    pass
+    import numpy as np
+    from PIL import Image, ImageDraw
+
+    images = {im["id"]: im for im in L["coco"]["images"]}
+    for img, anns in L["anh"].items():
+        size = (images[img]["width"], images[img]["height"])
+        persons = [a for a in anns if L["ten_lop"][a["category_id"]] == "person"]
+        belts = [a for a in anns if L["ten_lop"][a["category_id"]] == "seatbelt"]
+        masks = {}
+        for belt in belts:
+            canvas = Image.new("1", size)
+            draw = ImageDraw.Draw(canvas)
+            for poly in belt.get("segmentation", []):
+                if len(poly) >= 6 and len(poly) % 2 == 0:
+                    draw.polygon(list(zip(poly[::2], poly[1::2])), fill=1)
+            masks[belt["id"]] = np.asarray(canvas, dtype=bool)
+
+        for person in persons:
+            at = person.get("attributes", {})
+            diagonal = [b for b in belts
+                        if b.get("attributes", {}).get("part") == "diagonal"
+                        and b.get("attributes", {}).get("seat") == at.get("seat")]
+            if at.get("belt") == "fastened" and at.get("seat") and not any(
+                    masks[b["id"]].any() for b in diagonal):
+                flag("oms", img, f"ann={person['id']}", "thieu_mat_na", "cao", "Bài 2",
+                     f"person belt=fastened, ghế {at['seat']} thiếu mặt nạ diagonal")
+
+        # Kiểm mọi cổ tay Visible trong ảnh, kể cả tay người ở ghế bên cạnh.
+        for belt in belts:
+            if belt.get("attributes", {}).get("part") != "diagonal":
+                continue
+            hits = []
+            for person in persons:
+                for point in (10, 11):
+                    p = L["pose"].get(person["id"], {}).get(point)
+                    if not p or p["occluded"] != "0" or p["outside"] != "0":
+                        continue
+                    if p["x"] == "" or p["y"] == "":
+                        continue
+                    x, y = float(p["x"]), float(p["y"])
+                    if 0 <= x < size[0] and 0 <= y < size[1] and masks[belt["id"]][int(y), int(x)]:
+                        hits.append(f"person={person['id']} point={point} ({x:g},{y:g})")
+            if hits:
+                flag("oms", img, f"ann={belt['id']}", "mat_na_phu_tay", "cao", "Bài 2",
+                     "Cổ tay Visible nằm trong diagonal: " + "; ".join(hits))
+
+        for i, first in enumerate(belts):
+            a = masks[first["id"]]
+            for second in belts[i + 1:]:
+                b = masks[second["id"]]
+                smaller = min(np.count_nonzero(a), np.count_nonzero(b))
+                overlap = np.count_nonzero(a & b)
+                if smaller and overlap / smaller > 0.30:
+                    flag("oms", img, f"ann={first['id']};{second['id']}", "mat_na_trung", "cao", "Bài 2",
+                         f"Giao {overlap}/{smaller} pixel = {overlap / smaller:.1%} diện tích mặt nạ nhỏ")
 
 def todo7_bai4_pose(L):
     """TODO-7 (Bài 4, pose 17 điểm, L = trái ảnh = số lẻ).

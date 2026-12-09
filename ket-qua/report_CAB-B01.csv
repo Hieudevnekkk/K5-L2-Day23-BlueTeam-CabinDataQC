@@ -31,3 +31,20 @@ hoso,P002,split,ro_ri_nguoi,cao,Ô 3,Người tham gia có dữ liệu trong c�
 hoso,ma_tran,khau_trang|dem_ir,o_thieu,tb,Ô 1,"7 clip thật, mục tiêu 10"
 hoso,ma_tran,khau_trang|nang_gat,o_thieu,tb,Ô 1,"0 clip thật, mục tiêu 10"
 hoso,ma_tran,khau_trang|ham,o_thieu,tb,Ô 1,"8 clip thật, mục tiêu 10"
+dms,cab_1001,226-288,frame_thieu_su_kien,cao,DMS,mouth=yawn liên tục 63 frame nhưng sự kiện yawn chỉ phủ 3/63 frame
+dms,cab_1003,230-277,frame_thieu_su_kien,cao,DMS,eye=closed liên tục 48 frame nhưng sự kiện eyes_closed chỉ phủ 0/48 frame
+dms,cab_1004,300-304,gia_tri_khong_hop_le,cao,DMS,"cột gaze có giá trị ngoài tập ['road', 'mirror', 'cluster', 'side', 'phone']: ['']"
+dms,cab_1001,286-348,su_kien_vs_frame,cao,DMS,dòng 3: yawn nhưng chỉ 3/63 frame có mouth=yawn
+dms,cab_1004,70-109,su_kien_vs_frame,cao,DMS,dòng 6: eyes_closed nhưng 18/40 frame eye=open (vd frame 92)
+dms,cab_1007,156-194,su_kien_vs_frame,cao,DMS,dòng 10: eyes_closed nhưng 6/39 frame eye=open (vd frame 189)
+dms,cab_1007,156-185,chong_lan,cao,DMS,dòng 9 và 10: hai sự kiện eyes_closed chồng nhau
+dms,cab_1003,154-171,ear_vs_nhan,tb,Bài 3 × DMS,eye=open nhưng EAR < 45% mức mở của clip (18 frame): nhãn sai hay điểm mắt sai?
+dms,cab_1004,92-109,ear_vs_nhan,tb,Bài 3 × DMS,eye=open nhưng EAR < 45% mức mở của clip (18 frame): nhãn sai hay điểm mắt sai?
+dms,cab_1002,30-60,dao_trai_phai,cao,Bài 3,trái/phải theo ảnh bị đảo
+dms,cab_1006,220-230,occ_va_out,tb,Bài 3,điểm vừa occluded vừa outside
+dms,cab_1006,20-80,thieu_skeleton,cao,Bài 3,thiếu hẳn một skeleton
+dms,cab_1005,200-209,trung_point_id,tb,Bài 3,Point ID lặp trong group
+oms,23,ann=160,pose_dao_lr,cao,Bài 4,vai: x(7)=391.1 >= x(6)=219.1; hong: x(13)=359.5 >= x(12)=247.9
+oms,26,ann=180,pose_occ_out,cao,Bài 4,điểm [14] vừa occluded=1 vừa outside=1
+oms,28,ann=194,pose_thieu_scope,cao,Bài 4,5/17 điểm Visible < 6 nhưng thiếu UNCERTAIN_SCOPE
+oms,31,ann=206,thieu_pose,cao,Bài 4,person không có skeleton pose
